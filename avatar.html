@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
+<title>나만의 캐릭터 만들기 🎀</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#fff2f5;color:#72515b;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{padding:18px 8px 10px}
+h1{color:#ef8da9;font-size:25px;margin:5px}
+header p{font-size:13px;color:#b18a99}
+.main{
+ max-width:850px;margin:auto;padding:10px;
+ display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.preview,.editor{
+ background:white;border-radius:22px;padding:15px;
+ box-shadow:0 4px 15px #edcdd8;
+}
+.preview{position:sticky;top:8px;height:fit-content}
+#avatarCanvas{
+ width:100%;max-width:310px;
+ background:linear-gradient(#fff0f5,#ffe5ed);
+ border-radius:20px;
+}
+.editor{text-align:left}
+.section{margin-bottom:16px}
+.section h3{font-size:15px;color:#e982a1;margin:8px 0}
+.choices{display:flex;flex-wrap:wrap;gap:7px}
+.choice{
+ border:2px solid #f5d5df;background:#fff8fa;
+ border-radius:12px;padding:9px 10px;
+ color:#795c65;font-size:13px;cursor:pointer;
+}
+.choice.active{border-color:#f17fa1;background:#ffe1eb}
+input[type=color]{
+ width:45px;height:40px;border:0;background:white;
+ cursor:pointer;
+}
+input[type=text]{
+ width:100%;padding:12px;border:2px solid #f4d1dd;
+ border-radius:12px;font-size:15px;
+}
+.bigbtn{
+ width:100%;padding:14px;border:0;border-radius:14px;
+ background:#f28dab;color:white;font-weight:bold;
+ font-size:16px;margin-top:8px;
+}
+.secondary{background:#b7a0db}
+.note{font-size:12px;color:#b18a99;text-align:center}
+@media(max-width:600px){
+ .main{grid-template-columns:1fr}
+ .preview{position:relative;top:auto}
+ #avatarCanvas{max-width:270px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎀 나만의 캐릭터 제작실</h1>
+<p>세상에 하나뿐인 나만의 아바타를 만들어봐!</p>
+</header>
+
+<div class="main">
+
+<div class="preview">
+<h3>✨ 나의 캐릭터</h3>
+<canvas id="avatarCanvas" width="400" height="500"></canvas>
+<p id="previewName">나의 캐릭터</p>
+<p class="note">꾸미는 모습이 실시간으로 보여요!</p>
+<button class="bigbtn" onclick="randomize()">🎲 랜덤 꾸미기</button>
+<button class="bigbtn secondary" onclick="saveAvatar()">💗 캐릭터 저장하기</button>
+</div>
+
+<div class="editor">
+
+<div class="section">
+<h3>이름</h3>
+<input type="text" id="name" maxlength="10"
+placeholder="캐릭터 이름을 입력해줘!" oninput="draw()">
+</div>
+
+<div class="section">
+<h3>① 피부색</h3>
+<div class="choices" id="skin"></div>
+</div>
+
+<div class="section">
+<h3>② 헤어스타일</h3>
+<div class="choices" id="hair"></div>
+</div>
+
+<div class="section">
+<h3>③ 머리색</h3>
+<div class="choices" id="hairColor"></div>
+</div>
+
+<div class="section">
+<h3>④ 눈 모양</h3>
+<div class="choices" id="eyes"></div>
+</div>
+
+<div class="section">
+<h3>⑤ 입 모양</h3>
+<div class="choices" id="mouth"></div>
+</div>
+
+<div class="section">
+<h3>⑥ 상의</h3>
+<div class="choices" id="top"></div>
+</div>
+
+<div class="section">
+<h3>⑦ 하의</h3>
+<div class="choices" id="bottom"></div>
+</div>
+
+<div class="section">
+<h3>⑧ 모자 및 머리 장식</h3>
+<div class="choices" id="hat"></div>
+</div>
+
+<div class="section">
+<h3>⑨ 소품</h3>
+<div class="choices" id="accessory"></div>
+</div>
+
+<div class="section">
+<h3>⑩ 옷 색깔</h3>
+<input type="color" id="clothesColor" value="#ff9db5"
+oninput="state.clothesColor=this.value;draw()">
+</div>
+
+</div>
+</div>
+
+<script>
+const options={
+skin:[
+ ["밝은 피부","#ffe0c7"],["복숭아 피부","#f4c4a5"],
+ ["건강한 피부","#d99a72"],["구릿빛 피부","#a96d50"]
+],
+hair:[
+ ["긴 생머리","long"],["단발","short"],
+ ["양갈래","twin"],["포니테일","pony"],
+ ["웨이브","wave"],["보브컷","bob"],["묶은 머리","bun"]
+],
+hairColor:[
+ ["검정","#49333b"],["갈색","#86533d"],
+ ["금발","#e9bd68"],["핑크","#ed9dbb"],
+ ["보라","#a88acb"],["민트","#83c9ae"],
+ ["하늘","#83b9e8"],["빨강","#bc575c"]
+],
+eyes:[
+ ["동그란 눈","round"],["웃는 눈","happy"],
+ ["반짝이는 눈","sparkle"],["윙크","wink"]
+],
+mouth:[
+ ["미소","smile"],["활짝 웃음","laugh"],
+ ["작은 입","small"],["놀란 입","surprise"]
+],
+top:[
+ ["티셔츠","shirt"],["맨투맨","sweater"],
+ ["블라우스","blouse"],["원피스","dress"],
+ ["후드티","hoodie"]
+],
+bottom:[
+ ["치마","skirt"],["바지","pants"],
+ ["반바지","shorts"]
+],
+hat:[
+ ["없음","none"],["리본","bow"],
+ ["베레모","beret"],["비니","beanie"],
+ ["왕관","crown"],["버킷햇","bucket"]
+],
+accessory:[
+ ["없음","none"],["안경","glasses"],
+ ["목걸이","necklace"],["귀걸이","earrings"],
+ ["작은 가방","bag"]
+]
+};
+
+let state={
+ skin:"#ffe0c7",hair:"long",hairColor:"#49333b",
+ eyes:"round",mouth:"smile",top:"shirt",
+ bottom:"skirt",hat:"none",accessory:"none",
+ clothesColor:"#ff9db5"
+};
+
+function createChoices(id,list,key){
+ const area=document.getElementById(id);
+ list.forEach(([label,value])=>{
+  const btn=document.createElement("button");
+  btn.className="choice";
+  btn.textContent=label;
+  btn.onclick=()=>{
+   state[key]=value;
+   area.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+   btn.classList.add("active");
+   draw();
+  };
+  area.appendChild(btn);
+ });
+}
+
+Object.keys(options).forEach(key=>{
+ createChoices(
+  key==="hairColor"?"hairColor":key,
+  options[key],key
+ );
+});
+
+// 선택 상태 표시
+function markChoices(){
+ Object.keys(options).forEach(key=>{
+  const area=document.getElementById(key);
+  [...area.children].forEach((b,i)=>{
+   b.classList.toggle("active",options[key][i][1]===state[key]);
+  });
+ });
+}
+
+const canvas=document.getElementById("avatarCanvas");
+const ctx=canvas.getContext("2d");
+
+function ellipse(x,y,rx,ry,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+ ctx.fill();
+}
+
+function line(points,color,width){
+ ctx.strokeStyle=color;ctx.lineWidth=width;
+ ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.beginPath();
+ ctx.moveTo(points[0][0],points[0][1]);
+ points.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));
+ ctx.stroke();
+}
+
+function draw(){
+ const s=state;
+ ctx.clearRect(0,0,400,500);
+
+ // 배경
+ ctx.fillStyle="#fff0f5";
+ ctx.fillRect(0,0,400,500);
+ ellipse(200,440,125,20,"#f7dce6");
+
+ // 머리카락 뒤
+ if(s.hair==="long"||s.hair==="wave"||s.hair==="pony"){
+  ellipse(200,225,91,125,s.hairColor);
+ }
+ if(s.hair==="twin"){
+  ellipse(113,215,35,76,s.hairColor);
+  ellipse(287,215,35,76,s.hairColor);
+ }
+ if(s.hair==="bob"||s.hair==="short"){
+  ellipse(200,175,95,95,s.hairColor);
+ }
+
+ // 다리
+ if(s.bottom==="pants"){
+  line([[175,335],[170,415]],"#77515a",24);
+  line([[225,335],[230,415]],"#77515a",24);
+ }else{
+  ellipse(174,395,14,32,s.skin);
+  ellipse(226,395,14,32,s.skin);
+ }
+
+ // 신발
+ ellipse(170,425,25,13,"#f5a0b5");
+ ellipse(230,425,25,13,"#f5a0b5");
+
+ // 몸통 및 옷
+ if(s.top==="dress"){
+  ctx.fillStyle=s.clothesColor;
+  ctx.beginPath();
+  ctx.moveTo(165,250);ctx.lineTo(235,250);
+  ctx.lineTo(275,380);ctx.lineTo(125,380);
+  ctx.closePath();ctx.fill();
+ }else{
+  roundedBody();
+  if(s.bottom==="skirt"){
+   ctx.fillStyle=s.clothesColor;
+   ctx.beginPath();
+   ctx.moveTo(170,320);ctx.lineTo(230,320);
+   ctx.lineTo(265,385);ctx.lineTo(135,385);
+   ctx.closePath();ctx.fill();
+  }else{
+   ctx.fillStyle=s.clothesColor;
+   ctx.fillRect(170,320,60,40);
+  }
+ }
+
+ // 목
+ ctx.fillStyle=s.skin;
+ ctx.fillRect(184,222,32,42);
+
+ // 얼굴
+ ellipse(200,166,76,88,s.skin);
+
+ // 귀
+ ellipse(123,174,13,21,s.skin);
+ ellipse(277,174,13,21,s.skin);
+
+ // 헤어 앞머리
+ ctx.fillStyle=s.hairColor;
+ ctx.beginPath();
+ ctx.moveTo(125,155);
+ ctx.quadraticCurveTo(110,65,200,65);
+ ctx.quadraticCurveTo(290,65,275,155);
+ ctx.quadraticCurveTo(245,125,225,125);
+ ctx.quadraticCurveTo(200,155,175,125);
+ ctx.quadraticCurveTo(150,130,125,155);
+ ctx.fill();
+
+ if(s.hair==="long"||s.hair==="wave"){
+  ellipse(125,225,19,72,s.hairColor);
+  ellipse(275,225,19,72,s.hairColor);
+ }
+ if(s.hair==="twin"){
+  ellipse(112,132,26,35,s.hairColor);
+  ellipse(288,132,26,35,s.hairColor);
+ }
+ if(s.hair==="pony"){
+  ellipse(290,100,25,42,s.hairColor);
+ }
+
+ // 눈
+ const eye=(x,y)=>{
+  if(s.eyes==="happy"){
+   line([[x-11,y],[x,y-6],[x+11,y]],"#573b40",4);
+  }else if(s.eyes==="wink"&&x>200){
+   line([[x-10,y],[x,y-5],[x+10,y]],"#573b40",4);
+  }else{
+   ellipse(x,y,9,13,"#54383e");
+   ellipse(x-2,y-4,3,4,"white");
+   if(s.eyes==="sparkle"){
+    ellipse(x+2,y+5,2,2,"white");
+   }
+  }
+ };
+ eye(171,174);eye(229,174);
+
+ // 볼터치
+ ellipse(145,204,12,6,"#f5a5a8");
+ ellipse(255,204,12,6,"#f5a5a8");
+
+ // 입
+ if(s.mouth==="smile"){
+  ctx.strokeStyle="#b65f68";ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(200,205,10,0.15,Math.PI-0.15);ctx.stroke();
+ }else if(s.mouth==="laugh"){
+  ellipse(200,207,10,8,"#a94e5c");
+ }else if(s.mouth==="small"){
+  ellipse(200,207,4,4,"#a94e5c");
+ }else{
+  ellipse(200,207,7,9,"#a94e5c");
+ }
+
+ // 머리 장식
+ if(s.hat==="bow"){
+  ellipse(263,94,18,12,"#ff7eaa");
+  ellipse(293,94,18,12,"#ff7eaa");
+  ellipse(278,94,7,7,"#ffd2e1");
+ }
+ if(s.hat==="beret"){
+  ellipse(200,83,65,20,"#bd92d9");
+  ellipse(200,70,48,16,"#d2b0eb");
+ }
+ if(s.hat==="beanie"){
+  ellipse(200,83,70,25,"#f6a0b5");
+  ellipse(200,62,42,30,"#f6a0b5");
+ }
+ if(s.hat==="crown"){
+  ctx.fillStyle="#f4c95e";
+  ctx.beginPath();
+  ctx.moveTo(160,93);ctx.lineTo(165,48);
+  ctx.lineTo(190,75);ctx.lineTo(200,40);
+  ctx.lineTo(215,75);ctx.lineTo(240,48);
+  ctx.lineTo(240,93);ctx.closePath();ctx.fill();
+ }
+ if(s.hat==="bucket"){
+  ctx.fillStyle="#ffcb78";
+  ctx.beginPath();ctx.ellipse(200,105,84,17,0,0,Math.PI*2);ctx.fill();
+  ctx.fillRect(150,78,100,25);
+ }
+
+ // 액세서리
+ if(s.accessory==="glasses"){
+  ctx.strokeStyle="#785d6b";ctx.lineWidth=3;
+  ctx.strokeRect(151,160,39,27);
+  ctx.strokeRect(210,160,39,27);
+  line([[190,171],[210,171]],"#785d6b",3);
+ }
+ if(s.accessory==="necklace"){
+  ctx.strokeStyle="#f1bd55";ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(200,260,28,0.2,Math.PI-0.2);ctx.stroke();
+  ellipse(200,286,6,6,"#edb954");
+ }
+ if(s.accessory==="earrings"){
+  ellipse(119,198,5,8,"#f0c75c");
+  ellipse(281,198,5,8,"#f0c75c");
+ }
+ if(s.accessory==="bag"){
+  rounded(246,285,43,52,12,"#c49cdb");
+  line([[248,287],[235,255],[265,255]],"#a47ac4",5);
+ }
+
+ // 캐릭터 이름
+ ctx.fillStyle="#b66c8b";
+ ctx.font="bold 20px Arial";
+ ctx.textAlign="center";
+ const name=document.getElementById("name").value||"나의 캐릭터";
+ ctx.fillText(name,200,480);
+ document.getElementById("previewName").textContent=name;
+}
+
+function rounded(x,y,w,h,r,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+}
+
+function roundedBody(){
+ rounded(160,250,80,90,20,state.clothesColor);
+ // 소매
+ ellipse(156,280,18,32,state.clothesColor);
+ ellipse(244,280,18,32,state.clothesColor);
+}
+
+function randomize(){
+ Object.keys(options).forEach(key=>{
+  const item=options[key][Math.floor(Math.random()*options[key].length)];
+  state[key]=item[1];
+ });
+ state.clothesColor=["#ff9db5","#a9baff","#ffd17e","#b9a1e8","#91d5b4"][Math.floor(Math.random()*5)];
+ document.getElementById("clothesColor").value=state.clothesColor;
+ markChoices();
+ draw();
+}
+
+function saveAvatar(){
+ const data={
+  name:document.getElementById("name").value||"나의 캐릭터",
+  ...state
+ };
+ localStorage.setItem("myThemeParkAvatar",JSON.stringify(data));
+ alert("💗 캐릭터가 저장되었어요! 놀이동산 입장 준비 완료!");
+}
+
+markChoices();
+draw();
+</script>
+</body>
+</html>
