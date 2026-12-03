@@ -2,67 +2,69 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>두근두근 나의 놀이동산</title>
 <style>
-* { box-sizing: border-box; }
+* { box-sizing:border-box; }
 body {
-  margin: 0;
-  font-family: 'Arial', sans-serif;
-  background: #fff4e8;
-  color: #684b47;
-  text-align: center;
+  margin:0;
+  background:#fff4e8;
+  color:#72514c;
+  font-family:Arial,sans-serif;
+  text-align:center;
 }
-header {
-  padding: 20px 10px 12px;
-}
-h1 { color: #ff8b9b; margin: 5px; font-size: 30px; }
-.subtitle { color: #a78a7c; }
+header { padding:15px 5px 8px; }
+h1 { color:#ff829b; font-size:25px; margin:5px; }
+.subtitle { font-size:13px; color:#a88b80; }
 .panel {
-  background: white;
-  border-radius: 20px;
-  padding: 22px;
-  max-width: 600px;
-  margin: 15px auto;
-  box-shadow: 0 5px 15px #e9cdbb;
+  background:white;
+  border-radius:22px;
+  padding:20px 12px;
+  max-width:500px;
+  margin:20px auto;
+  box-shadow:0 5px 18px #e9d3c5;
 }
-input, select, button {
-  padding: 12px;
-  border-radius: 12px;
-  border: 2px solid #f5c9c5;
-  font-size: 16px;
-  margin: 5px;
+input,select {
+  padding:13px;
+  border:2px solid #ffd1d7;
+  border-radius:12px;
+  font-size:16px;
+  margin:5px;
 }
 button {
-  background: #ff9eaa;
-  color: white;
-  border: none;
-  cursor: pointer;
-  font-weight: bold;
+  border:0;
+  border-radius:15px;
+  background:#ff91a6;
+  color:white;
+  padding:13px 20px;
+  font-weight:bold;
+  font-size:16px;
+  cursor:pointer;
 }
-button:hover { background: #ff788d; }
-#gameArea { display: none; }
-canvas {
-  width: 95%;
-  max-width: 900px;
-  background: #a9dfa0;
-  border: 6px solid white;
-  border-radius: 18px;
-  box-shadow: 0 5px 15px #d8bcae;
-  touch-action: none;
-}
+button:active { transform:scale(.96); }
+#gameArea { display:none; }
 #message {
-  font-weight: bold;
-  color: #e87991;
-  min-height: 28px;
-  padding: 8px;
+  min-height:32px;
+  padding:8px;
+  font-weight:bold;
+  color:#e77d96;
+  font-size:14px;
 }
-#controls {
-  margin: 10px;
-  color: #92766c;
-  font-size: 14px;
+#game {
+  display:block;
+  width:96%;
+  max-width:900px;
+  height:auto;
+  margin:auto;
+  border:5px solid white;
+  border-radius:18px;
+  box-shadow:0 4px 15px #dfc5b6;
+  touch-action:none;
+  background:#a9dfa0;
 }
-#backBtn { background: #b6a3d9; }
+#help { font-size:12px; color:#987d72; padding:9px; }
+#rideBtn { background:#ffb65d; min-width:145px; }
+#backBtn { background:#b39bd9; font-size:13px; padding:10px 15px; }
 </style>
 </head>
 <body>
@@ -73,32 +75,40 @@ canvas {
 </header>
 
 <div class="panel" id="startScreen">
-  <h2>🌸 놀이동산에 오신 걸 환영해요!</h2>
-  <p>나만의 캐릭터를 만들고 입장해 보세요.</p>
-  <input id="playerName" maxlength="10"
-         placeholder="캐릭터 이름을 입력하세요">
-  <br>
-  <p>내 캐릭터 색깔을 골라주세요!</p>
-  <select id="playerColor">
-    <option value="#ff8295">핑크</option>
-    <option value="#80baff">하늘색</option>
-    <option value="#ffca70">노란색</option>
-    <option value="#ae91e8">보라색</option>
-    <option value="#7ecb9b">초록색</option>
+  <h2>🌷 나만의 캐릭터 만들기</h2>
+  <p>놀이동산에서 사용할 이름을 지어주세요!</p>
+  <input id="playerName" maxlength="10" placeholder="캐릭터 이름">
+  <p>어떤 친구와 함께 놀까요?</p>
+  <select id="avatar">
+    <option value="🐰">🐰 토끼</option>
+    <option value="🐱">🐱 고양이</option>
+    <option value="🐻">🐻 곰돌이</option>
+    <option value="🐶">🐶 강아지</option>
+    <option value="🦊">🦊 여우</option>
+    <option value="🐼">🐼 판다</option>
   </select>
-  <br>
-  <button onclick="enterPark()">🎟️ 놀이동산 입장하기!</button>
+  <p>캐릭터 옷 색깔도 골라봐요!</p>
+  <select id="playerColor">
+    <option value="#ff91a6">핑크</option>
+    <option value="#83baff">하늘색</option>
+    <option value="#ffce75">노란색</option>
+    <option value="#b39ae8">보라색</option>
+    <option value="#7bcda0">초록색</option>
+  </select>
+  <br><br>
+  <button onclick="enterPark()">🎟️ 놀이동산 입장!</button>
 </div>
 
 <div id="gameArea">
-  <div id="message">어서 와요! 즐거운 시간 보내세요 💕</div>
+  <div id="message">어서 와요! 행복한 하루 보내요 💕</div>
   <canvas id="game" width="900" height="650"></canvas>
-  <div id="controls">
-    ⌨️ 방향키 또는 WASD : 이동하기
-    <br>
-    ✨ 놀이기구 근처에서 SPACE : 탑승하기
+  <div id="help">
+    👆 가고 싶은 곳을 터치하거나 손가락으로 드래그하세요!<br>
+    놀이기구 가까이 가면 탑승할 수 있어요.
   </div>
-  <button id="backBtn" onclick="goBack()">캐릭터 선택 화면으로</button>
+  <button id="rideBtn" onclick="ride()">🎢 놀이기구 타기!</button>
+  <br><br>
+  <button id="backBtn" onclick="goBack()">캐릭터 다시 만들기</button>
 </div>
 
 <script>
@@ -106,252 +116,309 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
 let player = {
-  x: 450, y: 540, size: 22,
-  color: "#ff8295", name: "나",
-  speed: 3.5
+  x:450, y:535, color:"#ff91a6",
+  name:"나", avatar:"🐰", speed:3.8
 };
 
-let keys = {};
-let ridingMessage = "";
+let target = null;
+let moving = false;
 let lastRide = 0;
+let running = false;
 
 const rides = [
-  { x: 170, y: 150, name: "🎡 대관람차", color: "#ffb6c1", type: "wheel" },
-  { x: 450, y: 145, name: "🎠 회전목마", color: "#ffd77e", type: "horse" },
-  { x: 730, y: 155, name: "🎢 롤러코스터", color: "#b7a0eb", type: "coaster" }
+  {x:165,y:150,name:"대관람차",emoji:"🎡",type:"wheel"},
+  {x:450,y:150,name:"회전목마",emoji:"🎠",type:"horse"},
+  {x:735,y:150,name:"롤러코스터",emoji:"🎢",type:"coaster"}
 ];
 
 function enterPark() {
   const name = document.getElementById("playerName").value.trim();
-  if (!name) {
-    alert("캐릭터 이름을 입력해 주세요!");
+  if(!name) {
+    alert("캐릭터 이름을 입력해주세요!");
     return;
   }
-  player.name = name;
-  player.color = document.getElementById("playerColor").value;
-  player.x = 450;
-  player.y = 540;
-  document.getElementById("startScreen").style.display = "none";
-  document.getElementById("gameArea").style.display = "block";
-  document.getElementById("message").textContent =
-    name + "님, 놀이동산에 오신 걸 환영해요! 💕";
-  draw();
+  player.name=name;
+  player.avatar=document.getElementById("avatar").value;
+  player.color=document.getElementById("playerColor").value;
+  player.x=450;
+  player.y=535;
+  target=null;
+
+  document.getElementById("startScreen").style.display="none";
+  document.getElementById("gameArea").style.display="block";
+  document.getElementById("message").textContent=
+    name+"님, 놀이동산에 오신 걸 환영해요! 💕";
+
+  if(!running) {
+    running=true;
+    requestAnimationFrame(loop);
+  }
 }
 
 function goBack() {
-  document.getElementById("gameArea").style.display = "none";
-  document.getElementById("startScreen").style.display = "block";
+  document.getElementById("gameArea").style.display="none";
+  document.getElementById("startScreen").style.display="block";
+  target=null;
 }
 
-document.addEventListener("keydown", e => {
-  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) {
-    e.preventDefault();
-  }
-  keys[e.key.toLowerCase()] = true;
-
-  if (e.code === "Space" && !e.repeat) ride();
-});
-
-document.addEventListener("keyup", e => {
-  keys[e.key.toLowerCase()] = false;
-});
-
-function ride() {
-  const now = Date.now();
-  if (now - lastRide < 1200) return;
-
-  const nearby = rides.find(r =>
-    Math.hypot(player.x-r.x, player.y-r.y) < 85
-  );
-
-  if (nearby) {
-    lastRide = now;
-    ridingMessage = nearby.name + " 탑승 중! 신나요! 🎉";
-    document.getElementById("message").textContent = ridingMessage;
-  } else {
-    document.getElementById("message").textContent =
-      "놀이기구 가까이 다가가서 스페이스바를 눌러주세요!";
-  }
-}
-
-function roundedRect(x,y,w,h,r,color) {
-  ctx.fillStyle = color;
+function rounded(x,y,w,h,r,color) {
+  ctx.fillStyle=color;
   ctx.beginPath();
   ctx.roundRect(x,y,w,h,r);
   ctx.fill();
 }
 
-function drawTree(x,y) {
-  ctx.fillStyle = "#8c6148";
-  ctx.fillRect(x-5,y,10,19);
-  ctx.fillStyle = "#65bd78";
+function tree(x,y) {
+  ctx.fillStyle="#95694d";
+  ctx.fillRect(x-6,y+5,12,24);
+  ctx.fillStyle="#60b97b";
   ctx.beginPath();
-  ctx.arc(x,y,19,0,Math.PI*2);
+  ctx.arc(x,y,25,0,Math.PI*2);
   ctx.fill();
-  ctx.fillStyle = "#a0d98c";
+  ctx.fillStyle="#92d69a";
   ctx.beginPath();
-  ctx.arc(x-7,y-7,8,0,Math.PI*2);
+  ctx.arc(x-9,y-9,11,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle="#ffdb86";
+  ctx.beginPath();
+  ctx.arc(x+10,y-3,5,0,Math.PI*2);
   ctx.fill();
 }
 
 function drawPark() {
-  // 잔디
-  ctx.fillStyle = "#a9dfa0";
+  ctx.fillStyle="#a9dfa0";
   ctx.fillRect(0,0,900,650);
 
-  // 산책로
-  roundedRect(0,280,900,100,0,"#f9e3c0");
-  roundedRect(380,0,140,650,0,"#f9e3c0");
+  // 산책길
+  rounded(0,280,900,100,0,"#f9dfb9");
+  rounded(380,0,140,650,0,"#f9dfb9");
 
-  // 입구
-  roundedRect(320,565,260,75,15,"#ffb3bd");
-  ctx.fillStyle = "white";
-  ctx.font = "bold 24px Arial";
-  ctx.textAlign = "center";
-  ctx.fillText("🎟️ 입 구",450,610);
-
-  // 나무
-  [[55,60],[100,180],[60,440],[840,70],
-   [850,450],[800,550],[280,520],[620,520],
-   [270,70],[640,70]].forEach(p=>drawTree(p[0],p[1]));
-
-  // 꽃
-  for(let i=0;i<24;i++){
-    const x=30+(i*137)%840;
-    const y=35+(i*83)%570;
-    if (Math.abs(x-450)<100 || Math.abs(y-330)<65) continue;
-    ctx.fillStyle=["#ff9eb5","#fff1a8","#ffffff"][i%3];
+  // 길의 장식
+  ctx.fillStyle="#e9c99d";
+  for(let x=10;x<900;x+=55) {
     ctx.beginPath();
-    ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.arc(x,330,3,0,Math.PI*2);
     ctx.fill();
   }
 
-  // 놀이기구
-  rides.forEach(r => {
+  // 나무
+  [[55,55],[100,190],[55,460],[840,55],
+   [850,470],[795,555],[275,520],[630,520],
+   [270,65],[640,65]].forEach(p=>tree(...p));
+
+  // 꽃밭
+  for(let i=0;i<55;i++) {
+    let x=20+(i*83)%860;
+    let y=20+(i*127)%600;
+    if(Math.abs(x-450)<110 || Math.abs(y-330)<65) continue;
+    ctx.fillStyle=["#ff9eb5","#fff1a8","#fff","#d8b9ff"][i%4];
+    ctx.beginPath();
+    ctx.arc(x,y,5,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle="#ffdc75";
+    ctx.beginPath();
+    ctx.arc(x,y,2,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  // 놀이기구 주변 울타리와 시설
+  rides.forEach(r=>{
+    ctx.fillStyle="#fff5dc";
+    ctx.beginPath();
+    ctx.ellipse(r.x,r.y,93,83,0,0,Math.PI*2);
+    ctx.fill();
+
     if(r.type==="wheel") {
-      ctx.strokeStyle="#ff8b9b";
+      ctx.strokeStyle="#f28ba5";
       ctx.lineWidth=9;
       ctx.beginPath();
       ctx.arc(r.x,r.y,48,0,Math.PI*2);
       ctx.stroke();
-      for(let i=0;i<8;i++){
-        const a=i*Math.PI/4;
+
+      for(let i=0;i<8;i++) {
+        let a=i*Math.PI/4;
+        let x=r.x+48*Math.cos(a);
+        let y=r.y+48*Math.sin(a);
         ctx.strokeStyle="#fff";
         ctx.lineWidth=4;
         ctx.beginPath();
         ctx.moveTo(r.x,r.y);
-        ctx.lineTo(r.x+48*Math.cos(a),r.y+48*Math.sin(a));
+        ctx.lineTo(x,y);
         ctx.stroke();
-        ctx.fillStyle=["#ffb4c3","#a9d9ff","#ffe28a"][i%3];
+        ctx.fillStyle=["#ff9eb4","#8ecbff","#ffe18a","#bba2ee"][i%4];
         ctx.beginPath();
-        ctx.arc(r.x+48*Math.cos(a),r.y+48*Math.sin(a),9,0,Math.PI*2);
+        ctx.arc(x,y,10,0,Math.PI*2);
         ctx.fill();
       }
-    } else if(r.type==="horse") {
-      ctx.fillStyle="#f8bd71";
+      ctx.fillStyle="#ffb1be";
+      ctx.fillRect(r.x-5,r.y+45,10,24);
+    }
+
+    if(r.type==="horse") {
+      ctx.fillStyle="#f7c36e";
       ctx.beginPath();
-      ctx.arc(r.x,r.y,48,0,Math.PI*2);
+      ctx.arc(r.x,r.y,52,0,Math.PI*2);
       ctx.fill();
-      ctx.fillStyle="#fff2d0";
+      ctx.fillStyle="#fff2cf";
       ctx.beginPath();
-      ctx.arc(r.x,r.y,35,0,Math.PI*2);
+      ctx.arc(r.x,r.y,39,0,Math.PI*2);
       ctx.fill();
-      ctx.font="35px Arial";
-      ctx.fillText("🐴",r.x,r.y+12);
-    } else {
+      ctx.font="42px Arial";
+      ctx.textAlign="center";
+      ctx.fillText("🐴",r.x,r.y+15);
+      ctx.fillStyle="#ff8da5";
+      ctx.fillRect(r.x-4,r.y-57,8,20);
+    }
+
+    if(r.type==="coaster") {
       ctx.strokeStyle="#a58be0";
       ctx.lineWidth=12;
       ctx.beginPath();
-      ctx.moveTo(r.x-65,r.y+35);
+      ctx.moveTo(r.x-60,r.y+35);
       ctx.lineTo(r.x-35,r.y-30);
-      ctx.lineTo(r.x+5,r.y+30);
-      ctx.lineTo(r.x+40,r.y-30);
-      ctx.lineTo(r.x+70,r.y+35);
+      ctx.lineTo(r.x,r.y+30);
+      ctx.lineTo(r.x+35,r.y-30);
+      ctx.lineTo(r.x+60,r.y+35);
       ctx.stroke();
-      ctx.font="32px Arial";
-      ctx.fillText("🎢",r.x,r.y+8);
+      ctx.font="35px Arial";
+      ctx.textAlign="center";
+      ctx.fillText("🚃",r.x,r.y+8);
     }
 
-    roundedRect(r.x-70,r.y+65,140,32,10,"#fff");
-    ctx.fillStyle="#765b59";
+    rounded(r.x-69,r.y+65,138,30,10,"#fff");
+    ctx.fillStyle="#775958";
     ctx.font="bold 15px Arial";
-    ctx.fillText(r.name,r.x,r.y+87);
+    ctx.textAlign="center";
+    ctx.fillText(r.name,r.x,r.y+85);
   });
 
-  // 캐릭터 주변 상호작용 안내
-  const near = rides.find(r=>Math.hypot(player.x-r.x,player.y-r.y)<85);
-  if(near) {
-    ctx.fillStyle="#ffffff";
-    ctx.font="bold 16px Arial";
-    ctx.fillText("SPACE로 탑승!",player.x,player.y-48);
-  }
+  // 입구
+  rounded(315,575,270,70,17,"#ffb0bd");
+  rounded(337,585,226,43,12,"#fff5e6");
+  ctx.fillStyle="#e77c96";
+  ctx.font="bold 23px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("🎟️ 입 구",450,615);
 }
 
 function drawPlayer() {
   // 그림자
-  ctx.fillStyle="rgba(70,80,50,0.18)";
+  ctx.fillStyle="rgba(65,80,50,.2)";
   ctx.beginPath();
-  ctx.ellipse(player.x,player.y+17,17,7,0,0,Math.PI*2);
+  ctx.ellipse(player.x,player.y+20,23,9,0,0,Math.PI*2);
   ctx.fill();
 
-  // 몸
+  // 몸과 옷
   ctx.fillStyle=player.color;
   ctx.beginPath();
-  ctx.arc(player.x,player.y,player.size,0,Math.PI*2);
-  ctx.fill();
-  ctx.strokeStyle="white";
-  ctx.lineWidth=3;
-  ctx.stroke();
-
-  // 얼굴
-  ctx.fillStyle="#593d3d";
-  ctx.beginPath();
-  ctx.arc(player.x-7,player.y-3,2.5,0,Math.PI*2);
-  ctx.arc(player.x+7,player.y-3,2.5,0,Math.PI*2);
+  ctx.ellipse(player.x,player.y+8,20,19,0,0,Math.PI*2);
   ctx.fill();
 
-  ctx.strokeStyle="#593d3d";
-  ctx.lineWidth=2;
+  // 머리
+  ctx.fillStyle="#fff0db";
   ctx.beginPath();
-  ctx.arc(player.x,player.y+3,5,0.2,Math.PI-0.2);
-  ctx.stroke();
+  ctx.arc(player.x,player.y-7,21,0,Math.PI*2);
+  ctx.fill();
+
+  // 캐릭터 귀
+  ctx.font="29px Arial";
+  ctx.textAlign="center";
+  ctx.fillText(player.avatar,player.x,player.y+3);
 
   // 이름표
-  roundedRect(player.x-42,player.y-43,84,23,9,"#fff");
+  rounded(player.x-45,player.y-59,90,24,10,"#fff");
   ctx.fillStyle="#684b47";
   ctx.font="bold 13px Arial";
-  ctx.textAlign="center";
-  ctx.fillText(player.name,player.x,player.y-27);
+  ctx.fillText(player.name,player.x,player.y-42);
 }
+
+function nearbyRide() {
+  return rides.find(r=>
+    Math.hypot(player.x-r.x,player.y-r.y)<105
+  );
+}
+
+function ride() {
+  if(document.getElementById("gameArea").style.display==="none") return;
+  const now=Date.now();
+  if(now-lastRide<1200) return;
+
+  const r=nearbyRide();
+  if(r) {
+    lastRide=now;
+    target=null;
+    document.getElementById("message").textContent=
+      "🎉 "+r.name+" 탑승 중! 정말 신나요!";
+  } else {
+    document.getElementById("message").textContent=
+      "놀이기구 가까이 다가가 주세요! 💕";
+  }
+}
+
+// 화면 터치 및 마우스 이동
+function pointerPosition(e) {
+  const rect=canvas.getBoundingClientRect();
+  return {
+    x:(e.clientX-rect.left)*canvas.width/rect.width,
+    y:(e.clientY-rect.top)*canvas.height/rect.height
+  };
+}
+
+canvas.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+  target=pointerPosition(e);
+  moving=true;
+});
+
+canvas.addEventListener("pointermove",e=>{
+  if(!moving) return;
+  e.preventDefault();
+  target=pointerPosition(e);
+});
+
+canvas.addEventListener("pointerup",()=>{
+  moving=false;
+});
+
+canvas.addEventListener("pointercancel",()=>{
+  moving=false;
+});
 
 function update() {
   if(document.getElementById("gameArea").style.display==="none") return;
 
-  let dx=0,dy=0;
-  if(keys["arrowup"]||keys["w"]) dy-=1;
-  if(keys["arrowdown"]||keys["s"]) dy+=1;
-  if(keys["arrowleft"]||keys["a"]) dx-=1;
-  if(keys["arrowright"]||keys["d"]) dx+=1;
+  if(target) {
+    const dx=target.x-player.x;
+    const dy=target.y-player.y;
+    const distance=Math.hypot(dx,dy);
 
-  if(dx!==0||dy!==0) {
-    const length=Math.hypot(dx,dy);
-    player.x+=dx/length*player.speed;
-    player.y+=dy/length*player.speed;
+    if(distance<5) {
+      target=null;
+    } else {
+      player.x+=dx/distance*Math.min(player.speed,distance);
+      player.y+=dy/distance*Math.min(player.speed,distance);
+    }
   }
 
   player.x=Math.max(25,Math.min(875,player.x));
   player.y=Math.max(25,Math.min(545,player.y));
-
-  draw();
-  requestAnimationFrame(update);
 }
 
-function draw() {
-  drawPark();
-  drawPlayer();
-}
+function loop() {
+  if(!running) return;
+  if(document.getElementById("gameArea").style.display!=="none") {
+    update();
+    drawPark();
+    drawPlayer();
 
-draw();
+    const r=nearbyRide();
+    const button=document.getElementById("rideBtn");
+    button.style.opacity=r?"1":"0.55";
+    button.textContent=r?"🎢 "+r.name+" 타기!":"🎡 놀이기구에 가까이 가기";
+  }
+  requestAnimationFrame(loop);
+}
 </script>
 </body>
 </html>
